@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Knigma — Кодировщик</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+            background: #05070a;
+            color: #eef2ff;
+            min-height: 100vh;
+        }
+
+        /* Анимированный градиентный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 255, 170, 0.08), transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(0, 255, 200, 0.05), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Стикер-шапка с неоном */
+        .header {
+            background: rgba(5, 7, 10, 0.75);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 255, 170, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff, #0ff0b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(0, 255, 170, 0.3);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-link {
+            background: transparent;
+            border: none;
+            color: #bbd1e8;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            backdrop-filter: blur(4px);
+        }
+
+        .nav-link.active {
+            background: rgba(0, 255, 170, 0.15);
+            color: #0ff0b0;
+            box-shadow: 0 0 8px rgba(0, 255, 170, 0.4);
+            border: 1px solid rgba(0, 255, 170, 0.4);
+        }
+
+        .nav-link:hover:not(.active) {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Карточки с неон-обводкой */
+        .card {
+            background: rgba(10, 14, 18, 0.65);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 32px 28px;
+            margin-top: 32px;
+            border: 1px solid rgba(0, 255, 170, 0.2);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 170, 0.05) inset;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 170, 0.45);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #fff, #a0f0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .sub {
+            color: #8aa3c0;
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+
+        /* Изображения в стиле матрица / шифр */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .icon-box {
+            background: rgba(0, 20, 15, 0.5);
+            border-radius: 28px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 255, 170, 0.25);
+            width: 140px;
+        }
+
+        .icon-svg {
+            width: 70px;
+            height: 70px;
+            filter: drop-shadow(0 0 6px #0ff0b0);
+        }
+
+        label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 10px;
+            color: #ccdeff;
+            letter-spacing: 0.3px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            background: #030608;
+            border: 1px solid #2a3a3a;
+            border-radius: 24px;
+            color: #eef5ff;
+            font-size: 0.95rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            resize: vertical;
+            transition: 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0ff0b0;
+            box-shadow: 0 0 0 3px rgba(0, 255, 170, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 28px 0 18px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            background: rgba(20, 28, 32, 0.9);
+            color: #e0f0fa;
+            border: 1px solid rgba(0, 255, 170, 0.3);
+        }
+
+        .btn-primary {
+            background: #0a3c30;
+            color: #bcffe6;
+            box-shadow: 0 0 10px rgba(0, 255, 170, 0.2);
+            border-color: #0ff0b0;
+        }
+
+        .btn-primary:hover {
+            background: #0e5a48;
+            transform: scale(1.02);
+            box-shadow: 0 0 16px rgba(0, 255, 170, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: #1e2a32;
+            border-color: #5f9e8a;
+        }
+
+        .result-area {
+            background: #010304;
+            border-radius: 24px;
+            padding: 18px 22px;
+            margin-top: 24px;
+            border-left: 5px solid #0ff0b0;
+            font-family: monospace;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #c3ffd8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .info-note {
+            font-size: 0.7rem;
+            color: #4f6e7a;
+            margin-top: 12px;
+            text-align: right;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: #3b5a64;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 16px;
+            }
+            .card {
+                padding: 24px 18px;
+            }
+            .logo {
+                font-size: 1.6rem;
+            }
+            .icon-box {
+                width: 100px;
+                padding: 12px;
+            }
+            .icon-svg {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="container">
+        <div class="nav">
+            <div class="logo">⧩ KNIGMA</div>
+            <div class="nav-links">
+                <button class="nav-link active" data-page="home">00</button>
+                <button class="nav-link" data-page="encode">ENC</button>
+                <button class="nav-link" data-page="decode">DEC</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- ГЛАВНАЯ СТРАНИЦА (минимализм + визуал) -->
+    <div id="homePage" class="page active-page">
+        <div class="card">
+            <h1>шифр. символ. скрыто.</h1>
+            <div class="sub">превращай текст в неизвестность</div>
+            <div class="hero-visual">
+                <div class="icon-box">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#0ff0b0" stroke-width="1.2" fill="none"/>
+                        <path d="M2 17L12 22L22 17" stroke="#0ff0b0" stroke-width="1.2" fill="none"/>
+                        <path d="M2 12L12 17L22 12" stroke="#0ff0b0" stroke-width="1.2" fill="none"/>
+                    </svg>
+                    <div style="font-size: 12px; margin-top: 10px;">кодировка</div>
+                </div>
+                <div class="icon-box">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="18" height="18" rx="2" stroke="#0ff0b0" stroke-width="1.2" fill="none"/>
+                        <path d="M7 7L17 17M17 7L7 17" stroke="#0ff0b0" stroke-width="1.2"/>
+                    </svg>
+                    <div style="font-size: 12px; margin-top: 10px;">закрыто</div>
+                </div>
+                <div class="icon-box">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4L20 20M20 4L4 20" stroke="#0ff0b0" stroke-width="1.2"/>
+                        <circle cx="12" cy="12" r="2" stroke="#0ff0b0" stroke-width="1"/>
+                    </svg>
+                    <div style="font-size: 12px; margin-top: 10px;">key</div>
+                </div>
+            </div>
+            <div class="info-note" style="text-align: center; margin-top: 20px;">> система шифрования v1.0</div>
+        </div>
+    </div>
+
+    <!-- СТРАНИЦА КОДИРОВАНИЯ -->
+    <div id="encodePage" class="page">
+        <div class="card">
+            <h1>⤜ encode ⤛</h1>
+            <div class="sub">текст → криптограмма</div>
+
+            <label>входные данные</label>
+            <textarea id="encodeInput" rows="3" placeholder="любой текст, ссылка, слово..."></textarea>
+
+            <div class="btn-group">
+                <button id="doEncodeBtn" class="btn btn-primary">▷ зашифровать</button>
+                <button id="clearEncodeBtn" class="btn btn-secondary">⟳ очистить</button>
+            </div>
+
+            <label>результат (символы knigma)</label>
+            <div id="encodeResult" class="result-area">— пусто —</div>
+            <div class="info-note">клик для копирования</div>
+        </div>
+    </div>
+
+    <!-- СТРАНИЦА ДЕКОДИРОВАНИЯ -->
+    <div id="decodePage" class="page">
+        <div class="card">
+            <h1>⤚ decode ⤙</h1>
+            <div class="sub">криптограмма → текст</div>
+
+            <label>закодированная строка</label>
+            <textarea id="decodeInput" rows="3" placeholder="вставьте символы knigma..."></textarea>
+
+            <div class="btn-group">
+                <button id="doDecodeBtn" class="btn btn-primary">▷ расшифровать</button>
+                <button id="clearDecodeBtn" class="btn btn-secondary">⟳ очистить</button>
+            </div>
+
+            <label>расшифрованное сообщение</label>
+            <div id="decodeResult" class="result-area">— пусто —</div>
+            <div class="info-note">обратное преобразование</div>
+        </div>
+    </div>
+    <footer>KNIGMA /// closed cipher</footer>
+</div>
+
+<script>
+    // ФИКСИРОВАННЫЙ СЕКРЕТНЫЙ АЛФАВИТ (не показывается на сайте)
+    const SECRET_SYMBOLS = "!№;%:?*()_+=-;:'\\|]}[{}/.,1234567890#$^&><ALEX☭ʎ✯☰ ☱ ☲ ☳ ☴ ☵ ☶ ☷✱ ✲ ✳ ✴ ✵ ✶ ✷ ✸ ✹ ✺ ✻ ✼ ✽ ✾ ✿ ❀ ❁ ❂ ❃ ❊ ❄ ❅ ❆ ❇ ❈ ❉ ❊ ❋ ≭♲ ♳ ♴ ♵ ♶ ♷ ♸ ♹ ♺ ♻ ♼ ♽ᚕ ᚖ ᚠ ᚡ ᚢ ᚣ ᚤ ᚥ ᚦ ᚧ ᚨ ᚩ ᚪ ᚫ ᚬ ᚭ ᚮ ᚯ ᚰ ᚱ ᚲ ᚳ ᚴ ᚵ ᚶ ᚷ ᚸ ᚹ ᚺ ᚻ ᚼ ᚽ ᚾ ᚿ ᛁ ᛃ ᛄ ᛅ ᛆ ᛇ ᛈ ᛉ ᛊ ᛋ ᛏ ᛑ ᛒ ᛓ ᛔ ᛕ ᛖ ᛗ ᛘ ᛚ ᛛ ᛜ ᛝ ᛞ ᛟ ᛠ ᛡ ᛢ ᛣ ᛤ ᛥ ᛦ ᛩ ᛪ ᛮ ᛯ ᛰ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓";
+    
+    // Уникализация (на всякий случай сохраняем порядок)
+    let unique = [];
+    for(let ch of SECRET_SYMBOLS) if(!unique.includes(ch)) unique.push(ch);
+    const ALPHABET = unique.join('');
+    const BASE = BigInt(ALPHABET.length);
+    
+    const charToVal = new Map();
+    for(let i=0; i<ALPHABET.length; i++) charToVal.set(ALPHABET[i], BigInt(i));
+    
+    // === ЯДРО ===
+    function encodeToKnigma(plainText) {
+        try {
+            const bytes = new TextEncoder().encode(plainText);
+            let num = 0n;
+            for(let b of bytes) num = (num << 8n) | BigInt(b);
+            if(num === 0n) return ALPHABET[0];
+            let out = '';
+            let tmp = num;
+            while(tmp > 0n) {
+                const rem = Number(tmp % BASE);
+                out = ALPHABET[rem] + out;
+                tmp = tmp / BASE;
+            }
+            return out;
+        } catch(e) {
+            return "[ERR]";
+        }
+    }
+    
+    function decodeFromKnigma(encodedStr) {
+        try {
+            if(!encodedStr) return '';
+            let num = 0n;
+            for(let ch of encodedStr) {
+                const val = charToVal.get(ch);
+                if(val === undefined) return `⚠️ неизвестный символ: '${ch}'`;
+                num = num * BASE + val;
+            }
+            if(num === 0n) return '';
+            const bytes = [];
+            while(num > 0n) {
+                bytes.unshift(Number(num & 0xFFn));
+                num >>= 8n;
+            }
+            return new TextDecoder().decode(new Uint8Array(bytes));
+        } catch(e) {
+            return "декодирование не удалось";
+        }
+    }
+    
+    // DOM
+    const encodeInput = document.getElementById('encodeInput');
+    const decodeInput = document.getElementById('decodeInput');
+    const encodeResult = document.getElementById('encodeResult');
+    const decodeResult = document.getElementById('decodeResult');
+    
+    document.getElementById('doEncodeBtn').onclick = () => {
+        const val = encodeInput.value;
+        if(!val.trim()) { encodeResult.innerHTML = "⛔ введите данные"; return; }
+        encodeResult.innerHTML = encodeToKnigma(val);
+    };
+    document.getElementById('clearEncodeBtn').onclick = () => {
+        encodeInput.value = '';
+        encodeResult.innerHTML = '— пусто —';
+    };
+    document.getElementById('doDecodeBtn').onclick = () => {
+        const code = decodeInput.value.trim();
+        if(!code) { decodeResult.innerHTML = "⛔ введите закодированную строку"; return; }
+        const dec = decodeFromKnigma(code);
+        decodeResult.innerHTML = dec;
+    };
+    document.getElementById('clearDecodeBtn').onclick = () => {
+        decodeInput.value = '';
+        decodeResult.innerHTML = '— пусто —';
+    };
+    
+    // Копирование кликом
+    function copyOnClick(el) {
+        if(!el) return;
+        el.addEventListener('click', () => {
+            let txt = el.innerText;
+            if(txt && !txt.includes('— пусто —') && !txt.includes('⛔') && !txt.includes('неизвестный')) {
+                navigator.clipboard.writeText(txt).then(() => {
+                    const original = el.innerHTML;
+                    el.innerHTML = txt + ' ✓ copied';
+                    setTimeout(() => el.innerHTML = original, 1100);
+                }).catch(() => {});
+            }
+        });
+    }
+    copyOnClick(encodeResult);
+    copyOnClick(decodeResult);
+    
+    // Навигация
+    const pages = {
+        home: document.getElementById('homePage'),
+        encode: document.getElementById('encodePage'),
+        decode: document.getElementById('decodePage')
+    };
+    const btns = document.querySelectorAll('.nav-link');
+    function setPage(id) {
+        Object.keys(pages).forEach(p => pages[p].classList.remove('active-page'));
+        pages[id].classList.add('active-page');
+        btns.forEach(btn => {
+            if(btn.dataset.page === id) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+    btns.forEach(btn => btn.addEventListener('click', () => setPage(btn.dataset.page)));
+</script>
+</body>
+</html>
